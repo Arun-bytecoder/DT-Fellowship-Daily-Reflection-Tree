@@ -1,0 +1,392 @@
+{
+  "meta": {
+    "title": "Daily Reflection Tree",
+    "version": "1.0",
+    "axes": ["locus", "orientation", "radius"],
+    "description": "A deterministic end-of-day reflection tool. No LLM at runtime. Same answers always produce the same path.",
+    "node_count": 38,
+    "question_count": 11,
+    "decision_count": 6,
+    "reflection_count": 6,
+    "bridge_count": 2
+  },
+  "nodes": {
+    "START": {
+      "id": "START",
+      "type": "start",
+      "text": "Good evening.\n\nThis will take about 5 minutes. There are no right answers here — only honest ones.\n\nLet's look at your day.",
+      "next": "A1_OPEN"
+    },
+
+    "A1_OPEN": {
+      "id": "A1_OPEN",
+      "type": "question",
+      "axis": 1,
+      "text": "How did today actually go — not how you'd report it in a meeting, but how it felt?",
+      "options": [
+        { "id": "A", "text": "It went the way I steered it, mostly", "signal": "axis1:internal" },
+        { "id": "B", "text": "It went the way it went — I was reacting more than leading", "signal": "axis1:external" },
+        { "id": "C", "text": "It was a mix — some parts I owned, others owned me", "signal": "axis1:external" },
+        { "id": "D", "text": "I'm not sure I had much say in how it unfolded", "signal": "axis1:external" }
+      ],
+      "next": "A1_D1"
+    },
+
+    "A1_D1": {
+      "id": "A1_D1",
+      "type": "decision",
+      "axis": 1,
+      "rules": [
+        { "condition": "A1_OPEN.answer == A", "next": "A1_Q2_HIGH" },
+        { "condition": "A1_OPEN.answer == B", "next": "A1_Q2_LOW" },
+        { "condition": "A1_OPEN.answer == C", "next": "A1_Q2_LOW" },
+        { "condition": "A1_OPEN.answer == D", "next": "A1_Q2_LOW" }
+      ]
+    },
+
+    "A1_Q2_HIGH": {
+      "id": "A1_Q2_HIGH",
+      "type": "question",
+      "axis": 1,
+      "text": "You said '{A1_OPEN.answer}'. When something didn't go as planned today — what happened in your head first?",
+      "options": [
+        { "id": "A", "text": "I looked for what I could still change", "signal": "axis1:internal" },
+        { "id": "B", "text": "I felt frustrated, then figured out my next move", "signal": "axis1:internal" },
+        { "id": "C", "text": "I wondered if I'd misread the situation from the start", "signal": "axis1:internal" },
+        { "id": "D", "text": "I looked for what I could learn from it", "signal": "axis1:internal" }
+      ],
+      "next": "A1_Q3_HIGH"
+    },
+
+    "A1_Q2_LOW": {
+      "id": "A1_Q2_LOW",
+      "type": "question",
+      "axis": 1,
+      "text": "You said '{A1_OPEN.answer}'. When things didn't go as planned today — where did your mind go first?",
+      "options": [
+        { "id": "A", "text": "To what was working against me that I couldn't control", "signal": "axis1:external" },
+        { "id": "B", "text": "To what I should have seen coming", "signal": "axis1:transitional" },
+        { "id": "C", "text": "To who dropped the ball", "signal": "axis1:external" },
+        { "id": "D", "text": "To whether this is just how things go sometimes", "signal": "axis1:external" }
+      ],
+      "next": "A1_Q3_LOW"
+    },
+
+    "A1_Q3_HIGH": {
+      "id": "A1_Q3_HIGH",
+      "type": "question",
+      "axis": 1,
+      "text": "You said '{A1_Q2_HIGH.answer}' when things got hard. Looking back now — was that your default, or did you have to choose it?",
+      "options": [
+        { "id": "A", "text": "It's just how I operate — I don't think about it", "signal": "axis1:internal" },
+        { "id": "B", "text": "I had to consciously pull myself back from blaming the situation", "signal": "axis1:internal" },
+        { "id": "C", "text": "Honestly I went external first, then corrected myself", "signal": "axis1:transitional" },
+        { "id": "D", "text": "Somewhere between habit and choice — I'm not sure", "signal": "axis1:internal" }
+      ],
+      "next": "A1_D2"
+    },
+
+    "A1_Q3_LOW": {
+      "id": "A1_Q3_LOW",
+      "type": "question",
+      "axis": 1,
+      "text": "Somewhere in today — even briefly — was there a moment where you had more control than you used?",
+      "options": [
+        { "id": "A", "text": "Yes — and I knew it at the time but didn't act on it", "signal": "axis1:transitional" },
+        { "id": "B", "text": "Maybe — I can see it now but couldn't see it then", "signal": "axis1:transitional" },
+        { "id": "C", "text": "I'm not sure — it's hard to tell what was actually in my control", "signal": "axis1:external" },
+        { "id": "D", "text": "Not really — today was genuinely outside my hands", "signal": "axis1:external" }
+      ],
+      "next": "A1_D2"
+    },
+
+    "A1_D2": {
+      "id": "A1_D2",
+      "type": "decision",
+      "axis": 1,
+      "rules": [
+        { "condition": "axis1.internal >= 2", "next": "A1_REFLECT_INT" },
+        { "condition": "axis1.transitional >= 1", "next": "A1_REFLECT_TRANS" },
+        { "condition": "axis1.external >= 2", "next": "A1_REFLECT_EXT" }
+      ]
+    },
+
+    "A1_REFLECT_INT": {
+      "id": "A1_REFLECT_INT",
+      "type": "reflection",
+      "axis": 1,
+      "text": "You stayed in the equation today — even when it was hard.\n\nNot 'everything went right' — but 'I was part of what happened.' That's not optimism. That's agency.\n\nNotice it.",
+      "next": "BRIDGE_1_2"
+    },
+
+    "A1_REFLECT_TRANS": {
+      "id": "A1_REFLECT_TRANS",
+      "type": "reflection",
+      "axis": 1,
+      "text": "You went external first — then corrected. That correction is the thing worth noticing.\n\nMost people don't catch themselves. You did. That's not a small thing.",
+      "next": "BRIDGE_1_2"
+    },
+
+    "A1_REFLECT_EXT": {
+      "id": "A1_REFLECT_EXT",
+      "type": "reflection",
+      "axis": 1,
+      "text": "Today the current felt stronger than your stroke. That happens.\n\nBut here's what the tree noticed — you showed up, you reacted, you made calls. Even small ones. Somewhere in today, one of those calls was yours.\n\nHold onto that one.",
+      "next": "BRIDGE_1_2"
+    },
+
+    "BRIDGE_1_2": {
+      "id": "BRIDGE_1_2",
+      "type": "bridge",
+      "text": "You've just looked at how you navigated today.\n\nNow let's look at something different — not how you handled things, but what you put into them.",
+      "next": "A2_OPEN"
+    },
+
+    "A2_OPEN": {
+      "id": "A2_OPEN",
+      "type": "question",
+      "axis": 2,
+      "text": "Outside of your own tasks today — what did you find yourself paying attention to?",
+      "options": [
+        { "id": "A", "text": "Whether my effort was being seen and valued", "signal": "axis2:entitlement" },
+        { "id": "B", "text": "Whether someone around me needed something I could give", "signal": "axis2:contribution" },
+        { "id": "C", "text": "Whether the work I was doing actually mattered to anyone", "signal": "axis2:contribution" },
+        { "id": "D", "text": "Whether things were fair — effort in, recognition out", "signal": "axis2:entitlement" }
+      ],
+      "next": "A2_D1"
+    },
+
+    "A2_D1": {
+      "id": "A2_D1",
+      "type": "decision",
+      "axis": 2,
+      "rules": [
+        { "condition": "A2_OPEN.answer == A", "next": "A2_Q2_ENTITLE" },
+        { "condition": "A2_OPEN.answer == B", "next": "A2_Q2_CONTRIB" },
+        { "condition": "A2_OPEN.answer == C", "next": "A2_Q2_CONTRIB" },
+        { "condition": "A2_OPEN.answer == D", "next": "A2_Q2_ENTITLE" }
+      ]
+    },
+
+    "A2_Q2_CONTRIB": {
+      "id": "A2_Q2_CONTRIB",
+      "type": "question",
+      "axis": 2,
+      "text": "Think of one thing you did today that wasn't strictly required of you. What drove it?",
+      "options": [
+        { "id": "A", "text": "I saw something that needed doing and I was the one who saw it", "signal": "axis2:contribution" },
+        { "id": "B", "text": "I knew it would help someone, and that was enough reason", "signal": "axis2:contribution" },
+        { "id": "C", "text": "I wanted to show what I'm capable of", "signal": "axis2:entitlement" },
+        { "id": "D", "text": "I didn't think about it — I just did it", "signal": "axis2:contribution" }
+      ],
+      "next": "A2_Q3_CONTRIB"
+    },
+
+    "A2_Q2_ENTITLE": {
+      "id": "A2_Q2_ENTITLE",
+      "type": "question",
+      "axis": 2,
+      "text": "At the end of today, when you thought about what you put in versus what came back — where did that thought go?",
+      "options": [
+        { "id": "A", "text": "I let it go — the ledger evens out over time", "signal": "axis2:contribution" },
+        { "id": "B", "text": "I held onto it — it genuinely felt unbalanced", "signal": "axis2:entitlement" },
+        { "id": "C", "text": "I started thinking about what I'd do differently tomorrow", "signal": "axis2:contribution" },
+        { "id": "D", "text": "I wondered if anyone noticed what I actually contributed", "signal": "axis2:entitlement" }
+      ],
+      "next": "A2_Q3_ENTITLE"
+    },
+
+    "A2_Q3_CONTRIB": {
+      "id": "A2_Q3_CONTRIB",
+      "type": "question",
+      "axis": 2,
+      "text": "When you gave that extra effort today — did anyone's day actually change because of it?",
+      "options": [
+        { "id": "A", "text": "Yes — I could see it directly", "signal": "axis2:contribution" },
+        { "id": "B", "text": "Probably — but I didn't stay to find out", "signal": "axis2:contribution" },
+        { "id": "C", "text": "I'm not sure — the impact wasn't visible", "signal": "axis2:contribution" },
+        { "id": "D", "text": "Maybe not today — but it adds up over time", "signal": "axis2:contribution" }
+      ],
+      "next": "A2_D2"
+    },
+
+    "A2_Q3_ENTITLE": {
+      "id": "A2_Q3_ENTITLE",
+      "type": "question",
+      "axis": 2,
+      "text": "Think about the last time you did something at work that nobody ever acknowledged. How did you carry that?",
+      "options": [
+        { "id": "A", "text": "It bothered me more than it probably should have", "signal": "axis2:entitlement" },
+        { "id": "B", "text": "I filed it away — I know my own ledger even if no one else does", "signal": "axis2:entitlement" },
+        { "id": "C", "text": "I let it go — recognition isn't why I do things", "signal": "axis2:contribution" },
+        { "id": "D", "text": "I stopped doing that kind of thing if it goes unnoticed", "signal": "axis2:entitlement" }
+      ],
+      "next": "A2_D2"
+    },
+
+    "A2_D2": {
+      "id": "A2_D2",
+      "type": "decision",
+      "axis": 2,
+      "rules": [
+        { "condition": "axis2.contribution >= 2", "next": "A2_REFLECT_CONTRIB" },
+        { "condition": "axis2.entitlement >= 2", "next": "A2_REFLECT_ENTITLE" },
+        { "condition": "default", "next": "A2_REFLECT_CONTRIB" }
+      ]
+    },
+
+    "A2_REFLECT_CONTRIB": {
+      "id": "A2_REFLECT_CONTRIB",
+      "type": "reflection",
+      "axis": 2,
+      "text": "You put energy into something today that the job description didn't require.\n\nThat's the difference between someone who works at a place and someone who works on it.\n\nMost people never make that distinction.",
+      "next": "BRIDGE_2_3"
+    },
+
+    "A2_REFLECT_ENTITLE": {
+      "id": "A2_REFLECT_ENTITLE",
+      "type": "reflection",
+      "axis": 2,
+      "text": "Keeping track of what you've given and what came back is exhausting — and the math is always wrong, because no one else is using the same ledger.\n\nWhat would today look like if you closed the ledger and just looked at what you actually built?",
+      "next": "BRIDGE_2_3"
+    },
+
+    "BRIDGE_2_3": {
+      "id": "BRIDGE_2_3",
+      "type": "bridge",
+      "text": "You've looked at how you handled today and what you put into it.\n\nOne last lens — not about you, but about who else was in the frame.",
+      "next": "A3_OPEN"
+    },
+
+    "A3_OPEN": {
+      "id": "A3_OPEN",
+      "type": "question",
+      "axis": 3,
+      "text": "When today's hardest moment hit — who came into your mind first?",
+      "options": [
+        { "id": "A", "text": "Honestly, just me — what this means for my work, my progress", "signal": "axis3:selfcentric" },
+        { "id": "B", "text": "My team — we were all carrying this together", "signal": "axis3:altrocentric" },
+        { "id": "C", "text": "A specific person who I knew was having it harder than I was", "signal": "axis3:altrocentric" },
+        { "id": "D", "text": "The person at the end of all this — whoever we're actually doing this for", "signal": "axis3:altrocentric" }
+      ],
+      "next": "A3_D1"
+    },
+
+    "A3_D1": {
+      "id": "A3_D1",
+      "type": "decision",
+      "axis": 3,
+      "rules": [
+        { "condition": "A3_OPEN.answer == A", "next": "A3_Q2_SELF" },
+        { "condition": "A3_OPEN.answer == B", "next": "A3_Q2_ALTRO" },
+        { "condition": "A3_OPEN.answer == C", "next": "A3_Q2_ALTRO" },
+        { "condition": "A3_OPEN.answer == D", "next": "A3_Q2_ALTRO" }
+      ]
+    },
+
+    "A3_Q2_SELF": {
+      "id": "A3_Q2_SELF",
+      "type": "question",
+      "axis": 3,
+      "text": "When you were carrying that moment alone — what did it cost you?",
+      "options": [
+        { "id": "A", "text": "Focus — I couldn't think about anything else", "signal": "axis3:selfcentric" },
+        { "id": "B", "text": "Energy — it drained me more than it should have", "signal": "axis3:selfcentric" },
+        { "id": "C", "text": "Perspective — I lost sight of the bigger picture", "signal": "axis3:transitional" },
+        { "id": "D", "text": "Connection — I pulled inward instead of reaching out", "signal": "axis3:transitional" }
+      ],
+      "next": "A3_Q3_SELF"
+    },
+
+    "A3_Q2_ALTRO": {
+      "id": "A3_Q2_ALTRO",
+      "type": "question",
+      "axis": 3,
+      "text": "You thought of someone else during a hard moment. What did that do for you?",
+      "options": [
+        { "id": "A", "text": "It made my own problem feel smaller — context shifted", "signal": "axis3:altrocentric" },
+        { "id": "B", "text": "It gave me a reason to keep going that wasn't about me", "signal": "axis3:altrocentric" },
+        { "id": "C", "text": "It reminded me why this work matters beyond the task", "signal": "axis3:altrocentric" },
+        { "id": "D", "text": "I'm not sure — it was just where my mind went", "signal": "axis3:altrocentric" }
+      ],
+      "next": "A3_Q3_ALTRO"
+    },
+
+    "A3_Q3_SELF": {
+      "id": "A3_Q3_SELF",
+      "type": "question",
+      "axis": 3,
+      "text": "When you were carrying today alone — was there anyone around you who might have been carrying something too?",
+      "options": [
+        { "id": "A", "text": "Probably — but I was too inside my own head to really see it", "signal": "axis3:transitional" },
+        { "id": "B", "text": "Yes — I noticed but didn't have the bandwidth to engage", "signal": "axis3:transitional" },
+        { "id": "C", "text": "I genuinely don't know — I wasn't looking outward much today", "signal": "axis3:selfcentric" },
+        { "id": "D", "text": "I don't think so — it felt like everyone else was managing fine", "signal": "axis3:selfcentric" }
+      ],
+      "next": "A3_D2"
+    },
+
+    "A3_Q3_ALTRO": {
+      "id": "A3_Q3_ALTRO",
+      "type": "question",
+      "axis": 3,
+      "text": "When you thought of that other person today — did you do anything with it, or did the awareness stay inside?",
+      "options": [
+        { "id": "A", "text": "I acted on it — I said something, did something, changed something", "signal": "axis3:altrocentric" },
+        { "id": "B", "text": "I wanted to but didn't find the moment", "signal": "axis3:altrocentric" },
+        { "id": "C", "text": "The awareness itself changed how I showed up, even without a specific action", "signal": "axis3:altrocentric" },
+        { "id": "D", "text": "It stayed inside — but it still felt like it mattered", "signal": "axis3:altrocentric" }
+      ],
+      "next": "A3_D2"
+    },
+
+    "A3_D2": {
+      "id": "A3_D2",
+      "type": "decision",
+      "axis": 3,
+      "rules": [
+        { "condition": "axis3.altrocentric >= 1", "next": "A3_REFLECT_ALTRO" },
+        { "condition": "axis3.transitional >= 1", "next": "A3_REFLECT_TRANS" },
+        { "condition": "axis3.selfcentric >= 2", "next": "A3_REFLECT_SELF" }
+      ]
+    },
+
+    "A3_REFLECT_SELF": {
+      "id": "A3_REFLECT_SELF",
+      "type": "reflection",
+      "axis": 3,
+      "text": "When the frame is just you, everything feels heavier than it is — not because you're weak, but because a frame of one has no counterweight.\n\nTomorrow, try locating one other person in the picture before you decide how the day went.",
+      "next": "SUMMARY"
+    },
+
+    "A3_REFLECT_TRANS": {
+      "id": "A3_REFLECT_TRANS",
+      "type": "reflection",
+      "axis": 3,
+      "text": "You were inside your own head today — and you know it. That self-awareness is the beginning of the wider frame.\n\nNoticing you weren't looking outward is itself a form of looking outward.",
+      "next": "SUMMARY"
+    },
+
+    "A3_REFLECT_ALTRO": {
+      "id": "A3_REFLECT_ALTRO",
+      "type": "reflection",
+      "axis": 3,
+      "text": "You looked past yourself today, even when looking inward would have been easier.\n\nMaslow spent his last years arguing that this — not achievement, not recognition — is where meaning actually lives.\n\nYou already know where to find it.",
+      "next": "SUMMARY"
+    },
+
+    "SUMMARY": {
+      "id": "SUMMARY",
+      "type": "summary",
+      "text": "You described today as '{A1_OPEN.answer}'.\n\nOn agency — you said '{A1_Q3_HIGH.answer||A1_Q3_LOW.answer}' when things got hard. That's a specific thing to notice about yourself.\n\nOn giving — you were paying attention to '{A2_OPEN.answer}'. That answer lives between the lines.\n\nOn your frame — you said '{A3_OPEN.answer}' when the hardest moment hit. That's where today's real shape is.\n\nThree lenses. One honest picture.\n\nMost people never look this carefully at a single day.",
+      "next": "END"
+    },
+
+    "END": {
+      "id": "END",
+      "type": "end",
+      "text": "See you tomorrow.",
+      "next": null
+    }
+  }
+}

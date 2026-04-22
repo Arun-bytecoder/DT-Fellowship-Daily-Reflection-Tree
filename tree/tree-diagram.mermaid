@@ -1,0 +1,123 @@
+```mermaid
+flowchart TD
+    START([🌙 START\nGood evening. Let's look at your day.])
+    START --> A1_OPEN
+
+    A1_OPEN["❓ A1_OPEN\nHow did today actually go —\nnot how you'd report it in a meeting?"]
+    A1_OPEN -->|A: Steered it| A1_D1
+    A1_OPEN -->|B/C/D: Reacting / Mix / No say| A1_D1
+
+    A1_D1{A1_D1\nDecision}
+    A1_D1 -->|Answer = A| A1_Q2_HIGH
+    A1_D1 -->|Answer = B,C,D| A1_Q2_LOW
+
+    A1_Q2_HIGH["❓ A1_Q2_HIGH\nWhen something didn't go as planned —\nwhat happened in your head first?"]
+    A1_Q2_LOW["❓ A1_Q2_LOW\nWhen things didn't go as planned —\nwhere did your mind go first?"]
+
+    A1_Q2_HIGH --> A1_Q3_HIGH
+    A1_Q2_LOW --> A1_Q3_LOW
+
+    A1_Q3_HIGH["❓ A1_Q3_HIGH\nWas that your default,\nor did you have to choose it?"]
+    A1_Q3_LOW["❓ A1_Q3_LOW\nWas there a moment where you had\nmore control than you used?"]
+
+    A1_Q3_HIGH --> A1_D2
+    A1_Q3_LOW --> A1_D2
+
+    A1_D2{A1_D2\nDecision\naxis1 tally}
+    A1_D2 -->|internal ≥ 2| A1_REFLECT_INT
+    A1_D2 -->|transitional ≥ 1| A1_REFLECT_TRANS
+    A1_D2 -->|external ≥ 2| A1_REFLECT_EXT
+
+    A1_REFLECT_INT["💡 REFLECT\nYou stayed in the equation today.\nThat's not optimism. That's agency."]
+    A1_REFLECT_TRANS["💡 REFLECT\nYou went external first — then corrected.\nThat correction is worth noticing."]
+    A1_REFLECT_EXT["💡 REFLECT\nToday the current felt stronger than your stroke.\nBut one of those calls was yours."]
+
+    A1_REFLECT_INT --> BRIDGE_1_2
+    A1_REFLECT_TRANS --> BRIDGE_1_2
+    A1_REFLECT_EXT --> BRIDGE_1_2
+
+    BRIDGE_1_2["🌉 BRIDGE 1→2\nYou've looked at how you navigated today.\nNow — what did you put into it?"]
+    BRIDGE_1_2 --> A2_OPEN
+
+    A2_OPEN["❓ A2_OPEN\nOutside of your own tasks —\nwhat did you find yourself paying attention to?"]
+    A2_OPEN --> A2_D1
+
+    A2_D1{A2_D1\nDecision}
+    A2_D1 -->|A,D: Entitlement signals| A2_Q2_ENTITLE
+    A2_D1 -->|B,C: Contribution signals| A2_Q2_CONTRIB
+
+    A2_Q2_CONTRIB["❓ A2_Q2_CONTRIB\nOne thing you did that wasn't required.\nWhat drove it?"]
+    A2_Q2_ENTITLE["❓ A2_Q2_ENTITLE\nWhat you put in vs what came back —\nwhere did that thought go?"]
+
+    A2_Q2_CONTRIB --> A2_Q3_CONTRIB
+    A2_Q2_ENTITLE --> A2_Q3_ENTITLE
+
+    A2_Q3_CONTRIB["❓ A2_Q3_CONTRIB\nWhen you gave that extra effort —\ndid anyone's day actually change?"]
+    A2_Q3_ENTITLE["❓ A2_Q3_ENTITLE\nSomething nobody acknowledged.\nHow did you carry that?"]
+
+    A2_Q3_CONTRIB --> A2_D2
+    A2_Q3_ENTITLE --> A2_D2
+
+    A2_D2{A2_D2\nDecision\naxis2 tally}
+    A2_D2 -->|contribution ≥ 2| A2_REFLECT_CONTRIB
+    A2_D2 -->|entitlement ≥ 2| A2_REFLECT_ENTITLE
+    A2_D2 -->|default| A2_REFLECT_CONTRIB
+
+    A2_REFLECT_CONTRIB["💡 REFLECT\nYou put energy into something\nthe job description didn't require."]
+    A2_REFLECT_ENTITLE["💡 REFLECT\nThe math on that ledger\nis always wrong."]
+
+    A2_REFLECT_CONTRIB --> BRIDGE_2_3
+    A2_REFLECT_ENTITLE --> BRIDGE_2_3
+
+    BRIDGE_2_3["🌉 BRIDGE 2→3\nYou've looked at how you handled today\nand what you put into it.\nOne last lens — who else was in the frame?"]
+    BRIDGE_2_3 --> A3_OPEN
+
+    A3_OPEN["❓ A3_OPEN\nWhen today's hardest moment hit —\nwho came into your mind first?"]
+    A3_OPEN --> A3_D1
+
+    A3_D1{A3_D1\nDecision}
+    A3_D1 -->|A: Just me| A3_Q2_SELF
+    A3_D1 -->|B,C,D: Others| A3_Q2_ALTRO
+
+    A3_Q2_SELF["❓ A3_Q2_SELF\nWhen you were carrying that moment alone —\nwhat did it cost you?"]
+    A3_Q2_ALTRO["❓ A3_Q2_ALTRO\nYou thought of someone else.\nWhat did that do for you?"]
+
+    A3_Q2_SELF --> A3_Q3_SELF
+    A3_Q2_ALTRO --> A3_Q3_ALTRO
+
+    A3_Q3_SELF["❓ A3_Q3_SELF\nWas there anyone around you\nwho might have been carrying something too?"]
+    A3_Q3_ALTRO["❓ A3_Q3_ALTRO\nDid you do anything with it —\nor did the awareness stay inside?"]
+
+    A3_Q3_SELF --> A3_D2
+    A3_Q3_ALTRO --> A3_D2
+
+    A3_D2{A3_D2\nDecision\naxis3 tally}
+    A3_D2 -->|altrocentric ≥ 1| A3_REFLECT_ALTRO
+    A3_D2 -->|transitional ≥ 1| A3_REFLECT_TRANS
+    A3_D2 -->|selfcentric ≥ 2| A3_REFLECT_SELF
+
+    A3_REFLECT_SELF["💡 REFLECT\nA frame of one has no counterweight.\nTomorrow — locate one other person."]
+    A3_REFLECT_TRANS["💡 REFLECT\nNoticing you weren't looking outward\nis itself a form of looking outward."]
+    A3_REFLECT_ALTRO["💡 REFLECT\nMaslow called this self-transcendence.\nYou already know where to find it."]
+
+    A3_REFLECT_SELF --> SUMMARY
+    A3_REFLECT_TRANS --> SUMMARY
+    A3_REFLECT_ALTRO --> SUMMARY
+
+    SUMMARY["📋 SUMMARY\nThree lenses. One honest picture.\nMost people never look this carefully\nat a single day."]
+    SUMMARY --> END
+
+    END([✓ END\nSee you tomorrow.])
+
+    style START fill:#1a1a2e,color:#e0e0e0,stroke:#4a4a8a
+    style END fill:#1a1a2e,color:#e0e0e0,stroke:#4a4a8a
+    style BRIDGE_1_2 fill:#2d4a3e,color:#90c9a0,stroke:#4a8a6a
+    style BRIDGE_2_3 fill:#2d4a3e,color:#90c9a0,stroke:#4a8a6a
+    style SUMMARY fill:#3d2d4a,color:#c9a0d0,stroke:#7a5a8a
+    style A1_D1 fill:#4a3d1a,color:#d0b870,stroke:#8a7a3a
+    style A1_D2 fill:#4a3d1a,color:#d0b870,stroke:#8a7a3a
+    style A2_D1 fill:#4a3d1a,color:#d0b870,stroke:#8a7a3a
+    style A2_D2 fill:#4a3d1a,color:#d0b870,stroke:#8a7a3a
+    style A3_D1 fill:#4a3d1a,color:#d0b870,stroke:#8a7a3a
+    style A3_D2 fill:#4a3d1a,color:#d0b870,stroke:#8a7a3a
+```

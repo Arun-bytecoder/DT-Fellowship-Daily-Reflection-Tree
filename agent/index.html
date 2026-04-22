@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Reflection</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=JetBrains+Mono:wght@300;400&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:        #0e0e12;
+    --surface:   #14141a;
+    --border:    #1e1e2a;
+    --text:      #c8c8d8;
+    --muted:     #5a5a72;
+    --accent1:   #7c9ccc;  /* axis 1 — blue */
+    --accent2:   #c4a96a;  /* axis 2 — amber */
+    --accent3:   #7aab8a;  /* axis 3 — sage */
+    --purple:    #9b7ec8;  /* summary */
+    --white:     #eeeef4;
+    --font-body: 'Cormorant Garamond', Georgia, serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 18px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 2rem;
+  }
+
+  /* ── Background texture ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 50% at 20% 20%, rgba(124,156,204,0.04) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 80% 80%, rgba(155,126,200,0.04) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  /* ── Main card ── */
+  #app {
+    width: 100%;
+    max-width: 640px;
+    min-height: 480px;
+    position: relative;
+  }
+
+  /* ── Screens ── */
+  .screen {
+    display: none;
+    animation: fadeIn 0.6s ease forwards;
+  }
+  .screen.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── Progress bar ── */
+  #progress-wrap {
+    margin-bottom: 2.5rem;
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  #progress-wrap.visible { opacity: 1; }
+
+  #progress-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  #progress-bar {
+    height: 1px;
+    background: var(--border);
+    position: relative;
+    overflow: visible;
+  }
+  #progress-fill {
+    height: 100%;
+    background: var(--accent1);
+    transition: width 0.5s ease, background 0.5s ease;
+    position: relative;
+  }
+  #progress-fill::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--accent1);
+    transition: background 0.5s ease;
+  }
+
+  /* ── Axis tag ── */
+  .axis-tag {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border: 1px solid currentColor;
+    display: inline-block;
+    margin-bottom: 1.8rem;
+    opacity: 0.7;
+  }
+  .axis-tag.axis-1 { color: var(--accent1); }
+  .axis-tag.axis-2 { color: var(--accent2); }
+  .axis-tag.axis-3 { color: var(--accent3); }
+  .axis-tag.axis-bridge { color: var(--muted); }
+  .axis-tag.axis-summary { color: var(--purple); }
+
+  /* ── Node text ── */
+  .node-text {
+    font-size: 1.35rem;
+    font-weight: 400;
+    color: var(--white);
+    line-height: 1.65;
+    margin-bottom: 2.2rem;
+    white-space: pre-line;
+  }
+
+  .node-text em {
+    font-style: italic;
+    color: var(--muted);
+  }
+
+  /* ── Options ── */
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-bottom: 2rem;
+  }
+
+  .option-btn {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1rem 1.2rem;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s, color 0.2s;
+    line-height: 1.5;
+  }
+
+  .option-btn:hover {
+    border-color: var(--muted);
+    background: rgba(255,255,255,0.02);
+    color: var(--white);
+  }
+
+  .option-btn.selected {
+    border-color: var(--accent1);
+    background: rgba(124,156,204,0.06);
+    color: var(--white);
+  }
+
+  .option-btn.axis-2.selected { border-color: var(--accent2); background: rgba(196,169,106,0.06); }
+  .option-btn.axis-3.selected { border-color: var(--accent3); background: rgba(122,171,138,0.06); }
+
+  .option-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    margin-top: 3px;
+    flex-shrink: 0;
+  }
+  .option-btn.selected .option-label { color: var(--accent1); }
+  .option-btn.axis-2.selected .option-label { color: var(--accent2); }
+  .option-btn.axis-3.selected .option-label { color: var(--accent3); }
+
+  /* ── Reflection text ── */
+  .reflection-text {
+    font-size: 1.15rem;
+    font-style: italic;
+    color: var(--accent2);
+    line-height: 1.9;
+    white-space: pre-line;
+    border-left: 1px solid var(--accent2);
+    padding-left: 1.5rem;
+    margin-bottom: 2.2rem;
+  }
+  .reflection-text.axis-1 { color: var(--accent1); border-color: var(--accent1); }
+  .reflection-text.axis-2 { color: var(--accent2); border-color: var(--accent2); }
+  .reflection-text.axis-3 { color: var(--accent3); border-color: var(--accent3); }
+
+  /* ── Bridge text ── */
+  .bridge-text {
+    font-size: 1.1rem;
+    color: var(--muted);
+    line-height: 1.8;
+    white-space: pre-line;
+    margin-bottom: 2.2rem;
+  }
+
+  /* ── Summary ── */
+  .summary-text {
+    font-size: 1.1rem;
+    color: var(--text);
+    line-height: 1.9;
+    white-space: pre-line;
+    margin-bottom: 2.2rem;
+  }
+
+  .summary-text strong {
+    color: var(--purple);
+    font-weight: 500;
+  }
+
+  /* ── Start screen ── */
+  .start-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.25em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 2rem;
+  }
+
+  .start-title {
+    font-size: 2.2rem;
+    font-weight: 300;
+    color: var(--white);
+    line-height: 1.3;
+    margin-bottom: 1.5rem;
+  }
+
+  .start-body {
+    font-size: 1.05rem;
+    color: var(--muted);
+    margin-bottom: 2.5rem;
+    line-height: 1.8;
+  }
+
+  /* ── CTA buttons ── */
+  .btn-primary {
+    display: inline-block;
+    padding: 0.85rem 2rem;
+    background: transparent;
+    border: 1px solid var(--accent1);
+    color: var(--accent1);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+  }
+  .btn-primary:hover {
+    background: var(--accent1);
+    color: var(--bg);
+  }
+  .btn-primary:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+  .btn-primary.btn-summary { border-color: var(--purple); color: var(--purple); }
+  .btn-primary.btn-summary:hover { background: var(--purple); color: var(--bg); }
+
+  .btn-continue {
+    display: inline-block;
+    padding: 0.65rem 1.5rem;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .btn-continue:hover {
+    border-color: var(--muted);
+    color: var(--text);
+  }
+
+  /* ── End screen ── */
+  .end-text {
+    font-size: 1.4rem;
+    color: var(--muted);
+    font-style: italic;
+    margin-bottom: 1rem;
+  }
+
+  .end-line {
+    width: 40px;
+    height: 1px;
+    background: var(--border);
+    margin: 2rem 0;
+  }
+
+  /* ── Error ── */
+  #error-screen {
+    color: #c47a7a;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+  }
+  #error-screen h2 { font-size: 1rem; margin-bottom: 1rem; }
+
+  /* ── Loading ── */
+  #loading {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    text-align: center;
+    padding: 4rem 0;
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 500px) {
+    body { padding: 1.5rem 1.2rem; font-size: 16px; }
+    .start-title { font-size: 1.8rem; }
+    .node-text { font-size: 1.2rem; }
+  }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <div id="loading">loading reflection tree…</div>
+
+  <!-- Progress bar (hidden initially) -->
+  <div id="progress-wrap">
+    <div id="progress-label">
+      <span id="progress-axis">Beginning</span>
+      <span id="progress-step"></span>
+    </div>
+    <div id="progress-bar"><div id="progress-fill" style="width:0%"></div></div>
+  </div>
+
+  <!-- Screens injected by JS -->
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// GUARDRAIL: No LLM calls anywhere in this file.
+// All intelligence lives in reflection-tree.json.
+// This script is only a reader and walker.
+// ═══════════════════════════════════════════════════════════════
+
+// ── State ─────────────────────────────────────────────────────
+const state = {
+  answers:     {},   // { nodeId: optionId }
+  answerTexts: {},   // { nodeId: optionText }
+  axis1: { internal: 0, external: 0, transitional: 0 },
+  axis2: { contribution: 0, entitlement: 0 },
+  axis3: { altrocentric: 0, selfcentric: 0, transitional: 0 },
+  path: [],
+  totalQuestions: 0,
+  questionsAnswered: 0,
+};
+
+let TREE = null;  // loaded from JSON
+
+// ── Guardrail: Validate tree structure before session ──────────
+function validateTree(nodes) {
+  const errors = [];
+  const allIds = new Set(Object.keys(nodes));
+  const requiredTypes = ['start','question','decision','reflection','bridge','summary','end'];
+
+  const foundTypes = new Set(Object.values(nodes).map(n => n.type));
+  for (const t of requiredTypes) {
+    if (!foundTypes.has(t)) errors.push(`Missing required node type: '${t}'`);
+  }
+
+  for (const [id, node] of Object.entries(nodes)) {
+    if (node.next && node.next !== null && !allIds.has(node.next)) {
+      errors.push(`Node '${id}' has broken next reference: '${node.next}'`);
+    }
+    if (node.type === 'decision') {
+      if (!node.rules) { errors.push(`Decision node '${id}' has no rules`); continue; }
+      for (const rule of node.rules) {
+        if (rule.next && !allIds.has(rule.next))
+          errors.push(`Decision '${id}' rule points to missing node: '${rule.next}'`);
+      }
+    }
+    if (node.type === 'question') {
+      if (!node.options || node.options.length < 2)
+        errors.push(`Question '${id}' has fewer than 2 options`);
+    }
+  }
+  return errors;
+}
+
+// ── Signal tally ───────────────────────────────────────────────
+function tally(signal) {
+  if (!signal) return;
+  const [axis, pole] = signal.split(':');
+  if (axis === 'axis1' && state.axis1.hasOwnProperty(pole)) state.axis1[pole]++;
+  if (axis === 'axis2' && state.axis2.hasOwnProperty(pole)) state.axis2[pole]++;
+  if (axis === 'axis3' && state.axis3.hasOwnProperty(pole)) state.axis3[pole]++;
+}
+
+// ── Interpolation ──────────────────────────────────────────────
+// Replaces {NODE_ID.answer} with actual recorded answer text.
+// Supports fallback syntax: {NODE_A.answer||NODE_B.answer}
+// No generation. No inference. Pure string lookup.
+function interpolate(text) {
+  return text.replace(/\{([^}]+)\}/g, (match, ref) => {
+    // Handle fallback: {A1_Q3_HIGH.answer||A1_Q3_LOW.answer}
+    if (ref.includes('||')) {
+      const parts = ref.split('||');
+      for (const part of parts) {
+        const [nodeId, field] = part.trim().split('.');
+        if (field === 'answer' && state.answerTexts[nodeId]) return state.answerTexts[nodeId];
+      }
+      return match;
+    }
+    const [nodeId, field] = ref.split('.');
+    if (field === 'answer' && state.answerTexts[nodeId]) return state.answerTexts[nodeId];
+    return match;
+  });
+}
+
+// ── Decision evaluation ────────────────────────────────────────
+function evaluateDecision(node) {
+  for (const rule of node.rules) {
+    const cond = rule.condition || 'default';
+    if (cond === 'default') return rule.next;
+
+    // "A1_OPEN.answer == A"
+    const answerMatch = cond.match(/^(\w+)\.answer\s*==\s*(\w+)$/);
+    if (answerMatch) {
+      const [, nodeId, expected] = answerMatch;
+      if (state.answers[nodeId] === expected) return rule.next;
+      continue;
+    }
+
+    // "axis1.internal >= 2"
+    const tallyMatch = cond.match(/^(axis\d+)\.(\w+)\s*>=\s*(\d+)$/);
+    if (tallyMatch) {
+      const [, axisName, pole, threshold] = tallyMatch;
+      const axisState = state[axisName] || {};
+      if ((axisState[pole] || 0) >= parseInt(threshold)) return rule.next;
+      continue;
+    }
+  }
+  console.error(`Decision node '${node.id}' — no rule matched`);
+  return null;
+}
+
+// ── Progress update ────────────────────────────────────────────
+const axisLabels = { 1: 'AXIS 1 — AGENCY', 2: 'AXIS 2 — GIVING', 3: 'AXIS 3 — FRAME' };
+const axisColors = { 1: '#7c9ccc', 2: '#c4a96a', 3: '#7aab8a' };
+
+function updateProgress(node) {
+  const wrap = document.getElementById('progress-wrap');
+  const fill = document.getElementById('progress-fill');
+  const axisLabel = document.getElementById('progress-axis');
+  const stepLabel = document.getElementById('progress-step');
+
+  if (node.type === 'start' || node.type === 'end') {
+    wrap.classList.remove('visible');
+    return;
+  }
+  wrap.classList.add('visible');
+
+  const axis = node.axis;
+  if (axis) {
+    axisLabel.textContent = axisLabels[axis] || '';
+    fill.style.background = axisColors[axis] || '#7c9ccc';
+    document.getElementById('progress-fill')
+      .nextElementSibling && (document.getElementById('progress-fill').style.setProperty('--dot-color', axisColors[axis]));
+  }
+
+  const pct = state.totalQuestions > 0
+    ? Math.round((state.questionsAnswered / state.totalQuestions) * 100)
+    : 0;
+  fill.style.width = pct + '%';
+  stepLabel.textContent = `${state.questionsAnswered} / ${state.totalQuestions}`;
+}
+
+// ── Screen builder ─────────────────────────────────────────────
+function clearScreens() {
+  document.querySelectorAll('.screen').forEach(s => s.remove());
+}
+
+function makeScreen(id) {
+  const el = document.createElement('div');
+  el.className = 'screen active';
+  el.id = id;
+  document.getElementById('app').appendChild(el);
+  return el;
+}
+
+// ── Node renderers ─────────────────────────────────────────────
+
+function renderStart(node, onNext) {
+  clearScreens();
+  const s = makeScreen('screen-start');
+  s.innerHTML = `
+    <div class="start-eyebrow">End of Day · Reflection</div>
+    <h1 class="start-title">Good evening.</h1>
+    <p class="start-body">${interpolate(node.text).replace(/\n/g, '<br>')}</p>
+    <button class="btn-primary" id="btn-start">Begin reflection</button>
+  `;
+  document.getElementById('btn-start').addEventListener('click', onNext);
+}
+
+function renderQuestion(node, onAnswer) {
+  clearScreens();
+  updateProgress(node);
+
+  const axisClass = node.axis ? `axis-${node.axis}` : '';
+  const axisTagLabels = { 1: 'Axis 1 — Agency', 2: 'Axis 2 — Giving', 3: 'Axis 3 — Frame' };
+  const axisTagHtml = node.axis
+    ? `<div class="axis-tag ${axisClass}">${axisTagLabels[node.axis] || ''}</div>`
+    : '';
+
+  const s = makeScreen('screen-question');
+  s.innerHTML = `
+    ${axisTagHtml}
+    <div class="node-text">${interpolate(node.text)}</div>
+    <div class="options" id="options-list"></div>
+    <button class="btn-primary" id="btn-next" disabled>Continue</button>
+  `;
+
+  const optList = document.getElementById('options-list');
+  let selected = null;
+
+  node.options.forEach((opt, i) => {
+    const label = String.fromCharCode(65 + i);
+    const btn = document.createElement('button');
+    btn.className = `option-btn ${axisClass}`;
+    btn.dataset.id = label;
+    btn.innerHTML = `<span class="option-label">${label}</span><span>${opt.text}</span>`;
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      selected = { id: label, text: opt.text, signal: opt.signal };
+      document.getElementById('btn-next').disabled = false;
+    });
+    optList.appendChild(btn);
+  });
+
+  document.getElementById('btn-next').addEventListener('click', () => {
+    if (!selected) return;
+    state.answers[node.id] = selected.id;
+    state.answerTexts[node.id] = selected.text;
+    state.questionsAnswered++;
+    tally(selected.signal);
+    onAnswer(node.next);
+  });
+}
+
+function renderReflection(node, onNext) {
+  clearScreens();
+  updateProgress(node);
+
+  const axisClass = node.axis ? `axis-${node.axis}` : '';
+  const s = makeScreen('screen-reflection');
+  s.innerHTML = `
+    <div class="reflection-text ${axisClass}">${interpolate(node.text).replace(/\n/g, '<br>')}</div>
+    <button class="btn-continue" id="btn-continue">Continue →</button>
+  `;
+  document.getElementById('btn-continue').addEventListener('click', () => onNext(node.next));
+}
+
+function renderBridge(node, onNext) {
+  clearScreens();
+  updateProgress(node);
+
+  const s = makeScreen('screen-bridge');
+  s.innerHTML = `
+    <div class="axis-tag axis-bridge">—</div>
+    <div class="bridge-text">${interpolate(node.text).replace(/\n/g, '<br>')}</div>
+    <button class="btn-continue" id="btn-continue">Continue →</button>
+  `;
+  document.getElementById('btn-continue').addEventListener('click', () => onNext(node.next));
+}
+
+function renderSummary(node, onNext) {
+  clearScreens();
+  updateProgress(node);
+
+  const s = makeScreen('screen-summary');
+  s.innerHTML = `
+    <div class="axis-tag axis-summary">Your Reflection</div>
+    <div class="summary-text">${interpolate(node.text).replace(/\n/g, '<br>')}</div>
+    <button class="btn-primary btn-summary" id="btn-finish">Finish →</button>
+  `;
+  document.getElementById('btn-finish').addEventListener('click', () => onNext(node.next));
+}
+
+function renderEnd(node) {
+  clearScreens();
+  const wrap = document.getElementById('progress-wrap');
+  wrap.classList.remove('visible');
+
+  const s = makeScreen('screen-end');
+  s.innerHTML = `
+    <div class="end-line"></div>
+    <div class="end-text">${node.text}</div>
+    <div class="end-line"></div>
+  `;
+}
+
+function renderError(message) {
+  clearScreens();
+  const s = makeScreen('screen-error');
+  s.innerHTML = `
+    <div id="error-screen">
+      <h2>⚠ Tree Error</h2>
+      <p>${message}</p>
+    </div>
+  `;
+}
+
+// ── Tree walker ────────────────────────────────────────────────
+function walkTo(nodeId) {
+  if (!nodeId) { renderError('Navigation error: null node ID.'); return; }
+
+  const node = TREE[nodeId];
+  if (!node) { renderError(`Node '${nodeId}' not found in tree.`); return; }
+
+  state.path.push(nodeId);
+
+  switch (node.type) {
+    case 'start':
+      renderStart(node, () => walkTo(node.next));
+      break;
+
+    case 'question':
+      renderQuestion(node, (next) => walkTo(next));
+      break;
+
+    case 'decision': {
+      const next = evaluateDecision(node);
+      if (!next) { renderError(`Decision node '${nodeId}' could not route.`); return; }
+      walkTo(next);  // decisions are invisible — advance immediately
+      break;
+    }
+
+    case 'reflection':
+      renderReflection(node, (next) => walkTo(next));
+      break;
+
+    case 'bridge':
+      renderBridge(node, (next) => walkTo(next));
+      break;
+
+    case 'summary':
+      renderSummary(node, (next) => walkTo(next));
+      break;
+
+    case 'end':
+      renderEnd(node);
+      break;
+
+    default:
+      renderError(`Unknown node type '${node.type}' at '${nodeId}'.`);
+  }
+}
+
+// ── Boot ───────────────────────────────────────────────────────
+async function boot() {
+  // Try loading the tree JSON relative to this HTML file
+  const treePaths = [
+    '../tree/reflection-tree.json',
+    './tree/reflection-tree.json',
+    './reflection-tree.json',
+  ];
+
+  let data = null;
+  for (const path of treePaths) {
+    try {
+      const res = await fetch(path);
+      if (res.ok) { data = await res.json(); break; }
+    } catch (_) { /* try next */ }
+  }
+
+  if (!data) {
+    document.getElementById('loading').innerHTML = `
+      <div style="color:#c47a7a;font-family:var(--font-mono);font-size:0.8rem;text-align:left">
+        <strong>Could not load reflection-tree.json</strong><br><br>
+        Open this file through a local server, or place it in the same folder.<br><br>
+        <code>python -m http.server 8000</code><br>
+        Then visit <code>http://localhost:8000/agent/</code>
+      </div>
+    `;
+    return;
+  }
+
+  TREE = data.nodes;
+
+  // Guardrail: validate before starting
+  const errors = validateTree(TREE);
+  if (errors.length > 0) {
+    document.getElementById('loading').innerHTML = `
+      <div style="color:#c47a7a;font-family:var(--font-mono);font-size:0.8rem">
+        <strong>Tree validation failed:</strong><br><br>
+        ${errors.map(e => `• ${e}`).join('<br>')}
+      </div>
+    `;
+    return;
+  }
+
+  // Count total question nodes for progress bar
+  state.totalQuestions = Object.values(TREE).filter(n => n.type === 'question').length;
+
+  document.getElementById('loading').remove();
+  walkTo('START');
+}
+
+boot();
+</script>
+</body>
+</html>
